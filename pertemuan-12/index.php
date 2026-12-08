@@ -4,186 +4,168 @@ require_once("fungsi.php");
 require_once("koneksi.php"); # P11
 
 // P11
-$sql = "SELECT * FROM tbl_kontak_nim";
+$sql = "SELECT * FROM db_pwd_2622500018";
 $hasil = mysqli_query($koneksi, $sql);
 
 if (!$hasil) {
-    die("kueri SELECT gagal dijalankan.");
+die("Kueri SELECT gagal dijalankan.");
 }
 
 // P11
 $dataKontak = [];
 while ($baris = mysqli_fetch_assoc($hasil)) {
-    $dataKontak[] = $baris;
+$dataKontak[] = $baris;
 }
 
 // P12: Mengambil dan memvalidasi data formulir.
-$erors = [];
+$errors = [];
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    
-    // Mengambil data teks dari formulir.
-    $nama = is_string($_POST["nama"]) ?? null)
-    ? trim($_POST["nama"])
-    : "";
-
-    $email = is_string($_POST["email"]) ?? null)
-    ? trim($_POST["email"])
-    : "";
-
-    $semesterFrom = is_string($_POST["semester"]) ?? null)
-    ? trim($_POST["semester"])
-    : "";
-
-    $tanggal = is_string($_POST["tanggal"]) ?? null)
-    ? trim($_POST["tanggal"])
-    : "";
-
-    $jenisPesan = is_string($_POST["jenis_pesan"]) ?? null)
-    ? trim($_POST["jenis_pesan"])
-    : "";
-
-    $prodi = is_string($_POST["prodi"]) ?? null)
-    ? trim($_POST["prodi"])
-    : "";
-
-    $pesan = is_string($_POST["pesan"]) ?? null)
-    ? trim($_POST["pesan"])
-    : "";
-
-    // Mengambil data checkbox.
-    $minatInput = $_POST["minat"] ?? [];
-    $minatValid = [];
-
-    if (is_array($minatInput)) {
-        foreach ($minatInput as $pilihan) {
-            if (is_string($pilihan)) && in_array($pilihan, ["HTML", "CSS"], true)) {
-                $minatValid[] = $pilihan;
-            }
-        }
-    }
-
+// Mengambil data teks dari formulir.
+$nama = is_string($_POST["nama"] ?? null)
+? trim($_POST["nama"])
+: "";
+$email = is_string($_POST["email"] ?? null)
+? trim($_POST["email"])
+: "";
+$semesterForm = is_string($_POST["semester"] ?? null)
+? trim($_POST["semester"])
+: "";
+$tanggal = is_string($_POST["tanggal"] ?? null)
+? trim($_POST["tanggal"])
+: "";
+$jenisPesan = is_string($_POST["jenis_pesan"] ?? null)
+? trim($_POST["jenis_pesan"])
+: "";
+$prodi = is_string($_POST["prodi"] ?? null)
+? trim($_POST["prodi"])
+: "";
+$pesan = is_string($_POST["pesan"] ?? null)
+? trim($_POST["pesan"])
+: "";
+// Mengambil data checkbox.
+$minatInput = $_POST["minat"] ?? [];
+$minatValid = [];
+if (is_array($minatInput)) {
+foreach ($minatInput as $pilihan) {
+if (is_string($pilihan) && in_array($pilihan, ["HTML", "CSS"], true)) {
+$minatValid[] = $pilihan;
+}
+}
+}
 // Validasi nama.
-    if (strlen($nama) < 3 || strlen($nama) > 50) {
-        $erors[] = "Nama harus antara 3 hingga 50 karakter.";
-    }
-
+if (strlen($nama) < 3 || strlen($nama) > 50) {
+$errors[] = "Nama harus diisi 3 sampai 50 karakter.";
+}
 // Validasi email.
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $erors[] = "Email tidak valid.";
-    }
-
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+$errors[] = "Alamat email tidak valid.";
+}
 // Validasi semester.
-$semesterValid = filter_var($semesterFrom, FILTER_VALIDATE_INT);
-
+$semesterValid = filter_var($semesterForm, FILTER_VALIDATE_INT);
 if ($semesterValid === false || $semesterValid < 1 || $semesterValid > 14) {
-    $erors[] = "Semester harus berupa angka antara 1 hingga 14.";
+$errors[] = "Semester harus berupa angka 1 sampai 14.";
 }
 
 // Validasi tanggal.
 $tanggalValid = false;
-
-if (preg_match("/^\d{4}-\d{2}-\d{2}$/", $tanggal)) {
-    $bagianTanggal = explode("-", $tanggal);
-
-    $tanggalValid = checkdate(
-        (int)$bagianTanggal[1],
-        (int)$bagianTanggal[2],
-        (int)$bagianTanggal[0]
-    );
+if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+$bagianTanggal = explode("-", $tanggal);
+$tanggalValid = checkdate(
+(int) $bagianTanggal[1],
+(int) $bagianTanggal[2],
+(int) $bagianTanggal[0]
+);
 }
 
 if (!$tanggalValid) {
-    $erors[] = "Tanggal kunjungan tidak valid.";
+$errors[] = "Tanggal kunjungan tidak valid.";
 }
 
 // Validasi jenis pesan.
-if (!in_array($jenisPesan, ["Pertanyaan", "Saran"], true)) {
-    $erors[] = "Jenis pesan tidak valid.";
+if (!in_array($jenisPesan, ["pertanyaan", "saran"], true)) {
+$errors[] = "Jenis pesan tidak valid.";
 }
 
 // Validasi topik yang diminati.
 if (count($minatValid) === 0) {
-    $erors[] = "Pilih minimal satu topik yang diminati.";
+$errors[] = "Pilih minimal satu topik yang diminati.";
 }
 
 // Validasi program studi.
-if (!in_array($prodi, ["Teknik Informatika", "Sistem Informasi"], true)) {
-    $erors[] = "Program studi tidak valid.";
+if (!in_array($prodi, ["SI", "TI"], true)) {
+$errors[] = "Program studi tidak valid.";
 }
 
 // Validasi pesan.
 if ($pesan === "" || strlen($pesan) > 300) {
-    $erors[] = "Pesan harus diisi dan maksimal 300 karakter.";
+$errors[] = "Pesan harus diisi dan maksimal 300 karakter.";
 }
 
 // Menyimpan input untuk ditampilkan kembali jika validasi gagal.
 $oldInput = [
-    "nama" => $nama,
-    "email" => $email,
-    "semester" => $semesterFrom,
-    "tanggal" => $tanggal,
-    "jenis_pesan" => $jenisPesan,
-    "minat" => $minatValid,
-    "prodi" => $prodi,
-    "pesan" => $pesan
+"nama" => $nama,
+"email" => $email,
+"semester" => $semesterForm,
+"tanggal" => $tanggal,
+"jenis_pesan" => $jenisPesan,
+"minat" => $minatValid,
+"prodi" => $prodi,
+"pesan" => $pesan
 ];
 
 if (count($errors) > 0) {
-    // Menyimpan pesan kesalahan dan input lama ke dalam session.
-    $_SESSION["form_errors"] = $errors;
-    $_SESSION["old_input"] = $oldInput;
-    unset($_SESSION["status_validasi"]);
+
+// Menyimpan pesan kesalahan dan input lama ke session.
+$_SESSION["form_errors"] = $errors;
+$_SESSION["old_input"] = $oldInput;
+unset($_SESSION["status_validasi"]);
 } else {
-    // Menggabungkan pilihan minat menjadi satu teks.
-    $minat = implode(", ", $minatValid);
 
-    // Menyiapkan kueri INSERT.
-    $sqlInsert = "INSERT INTO tbl_kontak_nim 
-(nama, email, semester, tanggal_kunjungan, jenis_pesan, minat, prodi, pesan) 
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+// Menggabungkan pilihan minat menjadi satu teks.
+$minat = implode(", ", $minatValid);
 
-    $stmt = mysqli_prepare($koneksi, $sqlInsert);
+// Menyiapkan kueri INSERT.
+$sqlInsert = "INSERT INTO tbl_kontak_nim
+(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+$stmt = mysqli_prepare($koneksi, $sqlInsert);
+if ($stmt) {
 
-    if ($stmt) {
-        // Mengikat nilai ke parameter kueri.
-        mysqli_stmt_bind_param(
-            $stmt,
-            "ssisssss",
-            $nama,
-            $email,
-            $semesterValid,
-            $tanggal,
-            $jenisPesan,
-            $minat,
-            $prodi,
-            $pesan
-        );
+// Mengikat nilai ke parameter kueri.
+mysqli_stmt_bind_param(
+$stmt,
+"ssisssss",
+$nama,
+$email,
+$semesterValid,
+$tanggal,
+$jenisPesan,
+$minat,
+$prodi,
+$pesan
+);
 
-    // Menjalankan kueri INSERT.
-        if (mysqli_stmt_execute($stmt)) {
-            $_SESSION["status_validasi"] = 
-            "Data berhasil disimpan ke database.";
-
-        unset($_SESSION["form_errors"]);
-        unset($_SESSION["old_input"]);
-    } else {
-            $_SESSION["from_errors"] = [
-                "Data gagal disimpan ke database."
-                ];
-        
-            $_SESSION["old_input"] = $oldInput;
-            unset($_SESSION["status_validasi"]);
-        }
-
-        mysqli_stmt_close($stmt);
-    } else {
-        $_SESSION["form_errors"] = [
-            "Kueri penyimpanan data gagal disiapkan."
-        ];
-
-        $_SESSION["old_input"] = $oldInput;
-        unset($_SESSION["status_validasi"]);
-    }
+// Menjalankan kueri INSERT.
+if (mysqli_stmt_execute($stmt)) {
+$_SESSION["status_validasi"] =
+"Data berhasil disimpan ke database.";
+unset($_SESSION["form_errors"]);
+unset($_SESSION["old_input"]);
+} else {
+$_SESSION["form_errors"] = [
+"Data gagal disimpan ke database."
+];
+$_SESSION["old_input"] = $oldInput;
+unset($_SESSION["status_validasi"]);
+}
+mysqli_stmt_close($stmt);
+} else {
+$_SESSION["form_errors"] = [
+"Kueri penyimpanan data gagal disiapkan."
+];
+$_SESSION["old_input"] = $oldInput;
+unset($_SESSION["status_validasi"]);
+}
 }
 
 // Mengarahkan kembali browser ke halaman GET.
@@ -191,7 +173,11 @@ header("Location: index.php#contact");
 exit;
 }
 
-// P12: Mengambil pesan sementara agar hanya ditampilkan satu kali.
+// P12: Mengambil pesan sementara dari session setelah redirect.
+$errors = $_SESSION["form_errors"] ?? [];
+$statusValidasi = $_SESSION["status_validasi"] ?? "";
+$oldInput = $_SESSION["old_input"] ?? [];
+// Menghapus data sementara agar hanya ditampilkan satu kali.
 unset($_SESSION["form_errors"]);
 unset($_SESSION["status_validasi"]);
 unset($_SESSION["old_input"]);
@@ -268,8 +254,8 @@ aria-expanded="false">
 <main>
 <section id="home">
 <h2>Selamat Datang</h2>
-<p>Halo, saya. Saya sedang mempelajari matakuliah <strong><?=
-bersihkan(NAMA_MATA_KULIAH); ?></strong> pada tahun akademik <?= bersihkan($tahunAkademik); ?>.</p>
+<p>Halo, saya <?= tebal($namaMahasiswa); ?>. Saya sedang mempelajari matakuliah <strong>
+<?= bersihkan(NAMA_MATA_KULIAH); ?></strong> pada tahun akademik <?= bersihkan($tahunAkademik); ?>.</p>
 <img src="img/foto-profil.jpg" alt="Foto profil Nama Mahasiswa" />
 </section>
 <section id="about">
@@ -454,3 +440,6 @@ Anda" required><?= htmlspecialchars($oldInput["pesan"] ?? "", ENT_QUOTES, "UTF-8
 <script src="script.js"></script>
 </body>
 </html>
+
+
+
