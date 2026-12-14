@@ -413,7 +413,8 @@ $pesanKesalahan = $pesanKesalahan ?? '';
             <?php endif; ?>
 
             <form id="contactForm" class="js-contact-form" data-validation="contact" action="index.php" method="post" novalidate>
-
+                <!-- P13 -->
+                  <p><a href="index.php?id=<?= bersihkan($data["id"]); ?>#contact">Edit</a></p>
                 <div class="form-group">
                     <label for="nama">Nama Lengkap</label><br />
 
@@ -514,7 +515,10 @@ $pesanKesalahan = $pesanKesalahan ?? '';
                 
 
              <article id="hasilKontak" class="submission-result" aria-live="polite"> 
+                
         <h3>Data Kontak dari Basis Data</h3> 
+        <!-- P13 -->
+          <p><a href="index.php?id=<?= bersihkan($data["id"]); ?>#contact">Edit</a></p>
         <?php if (count($dataKontak) > 0): ?> 
           <!-- Perulangan foreach untuk menampilkan data kontak. --> 
           <?php foreach ($dataKontak as $data): ?> 
